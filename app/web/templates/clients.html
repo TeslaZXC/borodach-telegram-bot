@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Клиенты{% endblock %}
+{% block content %}
+<div class="head"><h1>Клиенты</h1>
+  <form method="get" class="search">{{ icon('search') }}<input name="q" value="{{ q }}" placeholder="Имя, телефон, @username" aria-label="Поиск клиентов"></form>
+</div>
+<section class="card">
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Клиент</th><th>Телефон</th><th class="num">Визитов</th><th class="num">Потратил</th><th>Последний визит</th><th>С нами с</th><th></th></tr></thead>
+    <tbody>
+    {% for c in rows %}
+    <tr class="{% if c.is_blocked %}row-off{% endif %}">
+      <td>{{ c.first_name or '—' }}{% if c.username %} <span class="muted">@{{ c.username }}</span>{% endif %}
+        {% if c.tg_id < 0 %}<span class="tag">демо</span>{% endif %}
+        {% if c.bot_blocked %}<span class="tag tag-warn">заблокировал бота</span>{% endif %}
+      </td>
+      <td class="nowrap mono">{{ c.phone or '—' }}</td>
+      <td class="mono num">{{ c.visits }}</td>
+      <td class="nowrap mono num">{{ rub(c.spent) }}</td>
+      <td class="nowrap mono">{{ human_dt(c.last_visit) if c.last_visit else '—' }}</td>
+      <td class="nowrap muted mono">{{ c.created_at[:10] }}</td>
+      <td>
+        <form method="post" action="/clients/{{ c.id }}/block">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn btn-sm {{ '' if c.is_blocked else 'btn-danger' }}">{{ 'Разблокировать' if c.is_blocked else 'Запретить запись' }}</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="muted center">Никого не нашли</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Мастера{% endblock %}
+{% macro master_form(m, csrf) %}
+<form method="post" action="/masters" class="master-form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="id" value="{{ m.id or 0 }}">
+  <div class="filters">
+    <label class="field"><span>Значок в боте</span><input class="input input-emoji" name="emoji" value="{{ m.emoji or '💈' }}"></label>
+    <label class="field grow"><span>Имя</span><input class="input" name="name" value="{{ m.name or '' }}" required></label>
+    <label class="field grow"><span>Должность</span><input class="input" name="title" value="{{ m.title or 'Барбер' }}"></label>
+    <label class="field"><span>Стаж, лет</span><input class="input input-num" type="number" min="0" max="60" name="experience_years" value="{{ m.experience_years or 1 }}"></label>
+  </div>
+  <label class="field"><span>О мастере</span><input class="input" name="bio" value="{{ m.bio or '' }}"></label>
+  <div class="filters">
+    <label class="field"><span>Начало</span><input class="input" type="time" name="work_start" value="{{ m.work_start or '10:00' }}"></label>
+    <label class="field"><span>Конец</span><input class="input" type="time" name="work_end" value="{{ m.work_end or '21:00' }}"></label>
+    <div class="field"><span>Рабочие дни</span>
+      <div class="days">
+        {% for wd in weekdays %}
+        <label class="day-chip"><input type="checkbox" name="day{{ loop.index }}" {% if not m.work_days or (loop.index|string) in m.work_days %}checked{% endif %}><span>{{ wd }}</span></label>
+        {% endfor %}
+      </div>
+    </div>
+    <button class="btn btn-primary">Сохранить</button>
+  </div>
+</form>
+{% endmacro %}
+
+{% block content %}
+<div class="head"><h1>Мастера</h1></div>
+<div class="masters">
+  {% for m in items %}
+  <section class="card {% if not m.is_active %}row-off{% endif %}">
+    <div class="head">
+      <h2>{{ m.name }} <small class="muted mono">{{ m.stats.c }} визитов · {{ rub(m.stats.r) }} за 30 дней</small></h2>
+      <form method="post" action="/masters/{{ m.id }}/toggle">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="toggle {{ 'on' if m.is_active }}">{{ 'Работает' if m.is_active else 'Не работает' }}</button>
+      </form>
+    </div>
+    {{ master_form(m, csrf) }}
+  </section>
+  {% endfor %}
+  <section class="card">
+    <h2>Новый мастер</h2>
+    {{ master_form({}, csrf) }}
+  </section>
+</div>
+{% endblock %}

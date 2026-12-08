@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Записи{% endblock %}
+{% block content %}
+<div class="head"><h1>Записи</h1></div>
+<form class="filters card" method="get">
+  <label class="field"><span>Дата</span><input class="input" type="date" name="day" value="{{ f.day }}"></label>
+  <label class="field"><span>Статус</span>
+    <select class="input" name="status">
+      <option value="">Все</option>
+      {% for k, v in STATUS_LABELS.items() %}<option value="{{ k }}" {% if f.status == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="field"><span>Мастер</span>
+    <select class="input" name="master">
+      <option value="0">Все</option>
+      {% for m in masters %}<option value="{{ m.id }}" {% if f.master == m.id %}selected{% endif %}>{{ m.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="field grow"><span>Клиент</span><input class="input" name="q" value="{{ f.q }}" placeholder="Имя, телефон, @username"></label>
+  <button class="btn btn-primary">Показать</button>
+  <a class="btn btn-quiet" href="/bookings">Сбросить</a>
+</form>
+
+<section class="card">
+  <p class="muted small mono">Найдено {{ rows|length }}</p>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>#</th><th>Когда</th><th>Услуга</th><th>Мастер</th><th>Клиент</th><th>Цена</th><th>Статус</th></tr></thead>
+    <tbody>
+    {% for b in rows %}
+    <tr>
+      <td class="muted">{{ b.id }}</td>
+      <td class="nowrap mono">{{ human_dt(b.starts_at) }}</td>
+      <td>{{ b.service }}</td>
+      <td>{{ b.master }}</td>
+      <td>{{ b.first_name }}{% if b.username %} <span class="muted">@{{ b.username }}</span>{% endif %}<div class="muted small mono">{{ b.phone or '' }}</div></td>
+      <td class="nowrap mono num">{{ rub(b.price) }}</td>
+      <td class="nowrap">{% include "_status_actions.html" %}
+        {% if b.status == 'cancelled' and b.cancelled_by %}<div class="muted small">{{ 'клиентом' if b.cancelled_by == 'client' else 'админом' }}</div>{% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="muted center">Ничего не нашли</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

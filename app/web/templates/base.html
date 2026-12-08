@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Админка{% endblock %} · Бородач</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23171717'/><circle cx='11' cy='22' r='4' fill='none' stroke='%23c79a4a' stroke-width='2'/><circle cx='21' cy='22' r='4' fill='none' stroke='%23c79a4a' stroke-width='2'/><path d='M13 19L22 7M19 19L10 7' stroke='%23fafafa' stroke-width='2'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+{% include "_icons.html" %}
+{% set nav = [
+  ('/', 'chart-column', 'Обзор'), ('/schedule', 'calendar-days', 'Расписание'), ('/bookings', 'clipboard-list', 'Записи'),
+  ('/clients', 'users', 'Клиенты'), ('/services', 'scissors', 'Услуги'), ('/masters', 'user-round', 'Мастера'), ('/broadcast', 'megaphone', 'Рассылки')
+] %}
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Меню">
+<aside class="side">
+  <a href="/" class="brand">
+    <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><circle cx="11" cy="22" r="4" fill="none" stroke="var(--brass)" stroke-width="2"/><circle cx="21" cy="22" r="4" fill="none" stroke="var(--brass)" stroke-width="2"/><path d="M13 19L22 7M19 19L10 7" stroke="var(--card)" stroke-width="2"/></svg>
+    <span>Бородач</span>
+  </a>
+  <nav>
+    {% for href, ic, label in nav %}
+    <a href="{{ href }}" class="{% if path == href or (href != '/' and path.startswith(href)) %}active{% endif %}">{{ icon(ic) }}{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <div class="side-foot">
+    <div class="bot-status"><span class="dot {{ 'dot-free' if bot_enabled() else 'dot-off' }}"></span>{{ 'Бот подключён' if bot_enabled() else 'Бот не подключён' }}</div>
+    <form method="post" action="/logout">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="side-link">{{ icon('log-out') }}Выйти</button>
+    </form>
+  </div>
+</aside>
+<label for="nav-toggle" class="nav-backdrop"></label>
+<main class="main">
+  <label for="nav-toggle" class="burger">{{ icon('menu') }}Меню</label>
+  {% for kind, text in messages %}
+  <div class="flash flash-{{ kind }}">{{ text }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

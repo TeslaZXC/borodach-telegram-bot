@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Рассылки{% endblock %}
+{% block content %}
+<div class="head"><h1>Рассылки</h1></div>
+<div class="grid2">
+  <section class="card">
+    <h2>Новая рассылка</h2>
+    <form method="post" action="/broadcast">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="field"><span>Кому</span>
+        <select class="input" name="audience">
+          <option value="all">Все клиенты ({{ audience.all }})</option>
+          <option value="inactive">Не приходили 30+ дней ({{ audience.inactive }})</option>
+        </select>
+      </label>
+      <label class="field"><span>Текст сообщения</span>
+        <textarea class="input" name="text" rows="6" maxlength="3500" required
+                  placeholder="Например: до воскресенья скидка 20% на стрижку с бородой"></textarea>
+      </label>
+      <button class="btn btn-primary" onclick="return confirm('Отправить рассылку?')">{{ icon('send') }}Отправить</button>
+      {% if not bot_enabled() %}<p class="hint">Бот не подключён: укажите BOT_TOKEN в .env, иначе сообщения не будут доставлены.</p>{% endif %}
+    </form>
+  </section>
+  <section class="card">
+    <h2>История</h2>
+    {% for b in history %}
+    <div class="history-item">
+      <div class="row-between"><span class="muted small mono">{{ b.created_at[:16] }} · {{ 'все клиенты' if b.audience == 'all' else 'не приходили 30+ дней' }}</span>
+        <span class="small mono">доставлено {{ b.sent }} · ошибок {{ b.failed }}</span></div>
+      <div class="pre">{{ b.text }}</div>
+    </div>
+    {% else %}<p class="muted">Рассылок пока не было</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

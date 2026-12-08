@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход · Бородач</title>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body class="login-body">
+  <form class="login-card" method="post" action="/login">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><circle cx="11" cy="22" r="4" fill="none" stroke="var(--brass)" stroke-width="2"/><circle cx="21" cy="22" r="4" fill="none" stroke="var(--brass)" stroke-width="2"/><path d="M13 19L22 7M19 19L10 7" stroke="var(--card)" stroke-width="2"/></svg>
+      <span>Бородач</span>
+    </div>
+    <h1>Вход для администратора</h1>
+    {% for kind, text in messages %}<div class="flash flash-{{ kind }}">{{ text }}</div>{% endfor %}
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="field"><span>Логин</span><input class="input" name="username" required autocomplete="username" autofocus></label>
+    <label class="field"><span>Пароль</span><input class="input" name="password" type="password" required autocomplete="current-password"></label>
+    <button class="btn btn-primary btn-block">Войти</button>
+  </form>
+</body>
+</html>

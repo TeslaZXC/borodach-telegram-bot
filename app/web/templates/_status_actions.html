@@ -1,0 +1,12 @@
+<form method="post" action="/bookings/{{ b.id }}/status" class="inline-form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="next" value="{{ path }}">
+  {% if b.status == 'booked' %}
+  <button name="status" value="completed" class="btn btn-sm" title="Клиент пришёл">{{ icon('check') }}Пришёл</button>
+  <button name="status" value="no_show" class="btn btn-sm" title="Клиент не пришёл">Неявка</button>
+  <button name="status" value="cancelled" class="btn btn-sm btn-danger" title="Отменить и уведомить клиента"
+          onclick="return confirm('Отменить запись? Клиент получит уведомление в Telegram')">Отменить</button>
+  {% else %}
+  <span class="status status-{{ b.status }}">{{ STATUS_LABELS[b.status] }}</span>
+  {% endif %}
+</form>

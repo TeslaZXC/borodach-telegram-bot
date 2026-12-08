@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Расписание{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Расписание</h1>
+  <div class="day-nav">
+    <a class="btn btn-icon" href="/schedule?day={{ prev.isoformat() }}" aria-label="Предыдущий день">{{ icon('chevron-left') }}</a>
+    <form method="get"><input class="input" type="date" name="day" value="{{ day.isoformat() }}" onchange="this.form.submit()"></form>
+    <a class="btn btn-icon" href="/schedule?day={{ next.isoformat() }}" aria-label="Следующий день">{{ icon('chevron-right') }}</a>
+    <a class="btn" href="/schedule">Сегодня</a>
+  </div>
+</div>
+<p class="muted">{{ human_date(day) }} <span class="mono">· {{ rows|length }} записей</span></p>
+
+{% if masters %}
+<div class="card sched-wrap">
+  <div class="sched" style="--cols: {{ masters|length }}">
+    <div class="sched-head"></div>
+    {% for m in masters %}<div class="sched-head">{{ m.name }}<small class="mono">{{ m.work_start }}–{{ m.work_end }}</small></div>{% endfor %}
+
+    <div class="sched-times" style="height: {{ total_h }}px">
+      {% for h in hours %}<div class="sched-hour" style="top: {{ loop.index0 * px }}px">{{ '%02d'|format(h) }}:00</div>{% endfor %}
+    </div>
+    {% for m in masters %}
+    <div class="sched-col" style="height: {{ total_h }}px; --px: {{ px }}px">
+      {% if m.off_top > 0 %}<div class="sched-off" style="height: {{ m.off_top }}px"></div>{% endif %}
+      {% for b in rows if b.master_id == m.id %}
+      <div class="sched-item status-{{ b.status }}" style="top: {{ b.top }}px; height: {{ b.height - 3 }}px"
+           title="{{ b.service }} — {{ b.first_name }} {{ b.phone or '' }}">
+        <span class="mono">{{ b.starts_at[11:] }}–{{ b.ends_at[11:] }}</span>
+        <span>{{ b.service }}</span>
+        <span class="muted">{{ b.first_name }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<div class="card"><p class="muted">В этот день никто из мастеров не работает</p></div>
+{% endif %}
+{% endblock %}

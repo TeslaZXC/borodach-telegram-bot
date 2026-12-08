@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Обзор{% endblock %}
+{% block content %}
+<div class="head"><h1>Обзор</h1><a class="btn" href="/schedule">{{ icon('calendar-days') }}Расписание на сегодня</a></div>
+
+<section class="card chairs">
+  <div class="card-head"><h2>Кресла сейчас</h2><span class="muted small mono">обновлено при загрузке страницы</span></div>
+  <div class="chair-list">
+    {% for c in chairs %}
+    <div class="chair">
+      <span class="dot dot-{{ c.state }}"></span>
+      <div>
+        <div class="chair-name">{{ c.name }} <span class="muted">{{ {'busy': 'занят', 'free': 'свободен', 'off': 'не на смене'}[c.state] }}</span></div>
+        <div class="muted small">{{ c.note }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="kpis">
+  <div class="kpi"><span>Записей сегодня</span><b class="mono">{{ st.today_count }}</b><small class="mono">на {{ rub(st.today_revenue) }}</small></div>
+  <div class="kpi"><span>Выручка за 7 дней</span><b class="mono">{{ rub(st.week_revenue) }}</b><small class="mono">{{ st.week_count }} визитов</small></div>
+  <div class="kpi"><span>Клиентов в базе</span><b class="mono">{{ st.clients_total }}</b><small class="mono">+{{ st.clients_new_week }} за 7 дней</small></div>
+  <div class="kpi"><span>Отмены и неявки</span><b class="mono">{{ st.cancel_rate }}%</b><small class="mono">за 7 дней</small></div>
+</div>
+
+<div class="grid2">
+  <section class="card">
+    <div class="card-head"><h2>Загрузка по дням</h2>
+      <div class="legend"><span><i class="sw"></i>прошло</span><span><i class="sw sw-today"></i>сегодня</span><span><i class="sw sw-future"></i>записаны</span></div>
+    </div>
+    <div class="bars">
+      {% for d in st.by_day %}
+      <div class="bar-col {% if d.today %}today{% elif d.future %}future{% endif %}" title="{{ d.label }}: {{ d.count }} записей, {{ rub(d.revenue) }}">
+        <span class="bar-val mono">{{ d.count or '' }}</span>
+        <div class="bar" style="height: {{ (d.revenue / max_rev * 100)|round(1) }}%"></div>
+        <span class="bar-label mono">{{ d.label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Мастера за 30 дней</h2>
+    {% set top = (st.by_master|map(attribute='r')|max) or 1 %}
+    {% for m in st.by_master %}
+    <div class="rank">
+      <div class="rank-row"><span>{{ m.name }}</span><span class="mono">{{ rub(m.r) }}</span></div>
+      <div class="thin-bar"><div style="width: {{ (m.r / top * 100)|round(1) }}%"></div></div>
+      <div class="muted small mono">{{ m.c }} визитов</div>
+    </div>
+    {% endfor %}
+    <h2 class="mt">Популярные услуги</h2>
+    {% for s in st.top_services %}
+    <div class="row-between"><span>{{ s.name }}</span><span class="muted mono">{{ s.c }}</span></div>
+    {% endfor %}
+  </section>
+</div>
+
+<section class="card">
+  <div class="head"><h2>Ближайшие записи</h2><a href="/bookings?status=booked">Все записи</a></div>
+  {% if upcoming %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Когда</th><th>Услуга</th><th>Мастер</th><th>Клиент</th><th></th></tr></thead>
+    <tbody>
+    {% for b in upcoming %}
+    <tr>
+      <td class="nowrap mono">{{ human_dt(b.starts_at) }}</td>
+      <td>{{ b.service }}</td>
+      <td>{{ b.master }}</td>
+      <td>{{ b.first_name }}{% if b.username %} <span class="muted">@{{ b.username }}</span>{% endif %}<div class="muted small mono">{{ b.phone or '' }}</div></td>
+      <td class="nowrap">{% include "_status_actions.html" %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="muted">Предстоящих записей нет</p>{% endif %}
+</section>
+{% endblock %}
